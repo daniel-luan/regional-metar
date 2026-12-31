@@ -11,7 +11,7 @@ if(!Array.isArray(region.rows)||!region.rows.length){
  const bounds=/bounds/i.test(region.message||'');
  c.fillStyle='white';c.fillRect(0,0,w,h);c.fillStyle='black';
  c.textAlign='center';c.textBaseline='middle';
- const line=(s,y,size)=>{c.font='bold '+size+'px Arial';c.fillText(s,w/2,y,w-36)};
+ const line=(s,y,size)=>{c.font='bold '+size+'px Inter Variable, Inter, sans-serif';c.fillText(s,w/2,y,w-36)};
  line('REGIONAL METAR',h*.17,17);
  line(station?'Check home station':bounds?'Map outside coverage':'Weather unavailable',h*.37,28);
  line(station?(code?code+' is not a recognized station.':'Enter a four-character station ID.'):bounds?'Try a smaller radius or another station.':'No weather data returned. Try refreshing.',h*.57,16);
@@ -21,7 +21,7 @@ if(!Array.isArray(region.rows)||!region.rows.length){
 
 function rect(x,y,w,h,color='black'){c.fillStyle=color;c.fillRect(x,y,w,h)}
 function label(s,x,y,size,bold=true,color='black',align='left',width=800){
- c.font=(bold?'bold ':'')+size+'px Arial,sans-serif';c.textAlign=align;c.textBaseline='middle';
+ c.font=(bold?'bold ':'')+size+'px Inter Variable, Inter, sans-serif';c.textAlign=align;c.textBaseline='middle';
  if(x>=566) width=Math.min(width,align==='center'?218:align==='right'?x-566:785-x);
  c.fillStyle=color;c.fillText(s,x,y,width)
 }
@@ -122,9 +122,14 @@ function sizeMap(){
  const ratio=panel.clientHeight/panel.clientWidth;
  tall=ratio>=0.69&&ratio<=1.1;
  const height=tall?Math.round(800*ratio):480;
- if(c.canvas.width!==800)c.canvas.width=800;
+ fitMap(800,height,tall?height/600:1,tall?height/10:0)
+}
+function fitMap(w,h,sy=1,offset=0){
+ const k=Math.max(1,(panel.clientWidth||w)*(globalThis.devicePixelRatio||1)/w);
+ const width=Math.round(w*k),height=Math.round(h*k);
+ if(c.canvas.width!==width)c.canvas.width=width;
  if(c.canvas.height!==height)c.canvas.height=height;
- c.setTransform(1,0,0,tall?height/600:1,0,tall?height/10:0)
+ c.setTransform(k,0,0,k*sy,0,k*offset)
 }
 function extras(){
  if(!tall)return;
@@ -142,6 +147,7 @@ function extras(){
 }
 let terrain=null;
 draw();
+if(document.fonts)document.fonts.ready.then(()=>draw());
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>draw()).observe(panel);
 async function relief(){
  const z=Math.max(2,Math.min(9,Math.round(Math.log2(scale*2*Math.PI/256))));
@@ -234,7 +240,7 @@ const ratio=frame?.clientHeight/frame?.clientWidth||canvas.height/canvas.width;
  const mapH=full?480:0;
  const W=narrow&&!full?300:550;
  const H=Math.round(W*ratio);
- canvas.width=W;canvas.height=H;
+ fitMap(W,H);
  if(full){
   backdrop();drawStations();legend()
  }

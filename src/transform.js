@@ -11,24 +11,27 @@ async function run(input) {
  const dy=radius/59,dx=dy/Math.cos((Math.abs(lat)+dy)*Math.PI/180);
  if(Math.abs(lat)+dy>84||Math.abs(lon)+dx>180)return fail('Outside supported map bounds');
  const box=[lat-dy,lon-dx,lat+dy,lon+dx].map(n=>n.toFixed(4)).join(',');
- async function query(kind){
-  const res=await fetch('https://aviationweather.gov/api/data/'+kind+'?format=json&bbox='+box+(kind==='metar'?'&hours=3':''),{headers:{'User-Agent':'Regional-METAR/1.0 (TRMNL)'}});
+ async function query(kind,params){
+  const res=await fetch('https://aviationweather.gov/api/data/'+kind+'?format=json&'+params,{headers:{'User-Agent':'Regional-METAR/1.0 (TRMNL)'}});
   if(res.status===204)return [];
   if(!res.ok)throw Error(String(res.status));
   return res.json()
  }
- const [stations,obs]=await Promise.all([query('stationinfo').catch(()=>[]),query('metar').catch(()=>null)]);
- if(!Array.isArray(obs))return fail('Weather feed unavailable');
+ const stations=await query('stationinfo','bbox='+box).catch(()=>[]);
  const ids=s=>String(s||'').toUpperCase().split(/[^A-Z0-9]+/).filter(v=>v.length===4);
  const pins=ids(cfg.include),skip=ids(cfg.exclude);
  const index=new Map();
  for(const a of stations)if(a.siteType?.includes('METAR'))index.set(a.icaoId,a);
- for(const a of obs)if(!index.has(a.icaoId))index.set(a.icaoId,a);
+ 
  index.set(home,origin);
  const rad=Math.PI/180,cos=Math.cos(lat*rad);
  const dist=a=>2*3440.065*Math.asin(Math.sqrt(Math.sin((a.lat-lat)*rad/2)**2+cos*Math.cos(a.lat*rad)*Math.sin((a.lon-lon)*rad/2)**2));
+ const codes=[home,...[...index.keys()].filter(id=>id!==home&&/^[A-Z0-9]{4}$/.test(id)&&!skip.includes(id)&&dist(index.get(id))<=radius).sort((a,b)=>Number(pins.includes(b))-Number(pins.includes(a))||dist(index.get(a))-dist(index.get(b))).slice(0,79)];
+ const obs=await query('metar','hours=3&ids='+codes.join(',')).catch(()=>null);
+ if(!Array.isArray(obs))return fail('Weather feed unavailable');
  const candidates=[];
- for(const [id,a] of index){
+ for(const id of codes){
+  const a=index.get(id);
   if(!id||!/^[A-Z0-9]{4}$/.test(id)||!Number.isFinite(a.lat)||!Number.isFinite(a.lon)||id!==home&&skip.includes(id))continue;
   const d=dist(a);
   if(d>radius)continue;
