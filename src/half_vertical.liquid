@@ -27,6 +27,14 @@
  .rm .pair{font-size:17px}
  .rm .foot{flex-direction:column;justify-content:center;font-size:11px}
 }
+@container (max-aspect-ratio: 1/2){
+ .rm .grid{grid-template-columns:1fr}
+ .rm .reading{flex-direction:row;align-items:center;justify-content:space-between;padding:0 4%}
+ .rm .pair,.rm .value{font-size:6cqw}
+ .rm .label{font-size:5cqw}
+ .rm .foot{flex-direction:column;justify-content:center;font-size:4.5cqw}
+ .rm .bar>*{font-size:11cqw}
+}
 </style>
 <div class="sheet">
 <div class="bar"><span class="title lg:title--large"></span><span class="title lg:title--large"></span></div>
