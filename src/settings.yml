@@ -1,0 +1,73 @@
+---
+strategy: polling
+no_screen_padding: 'yes'
+dark_mode: 'no'
+static_data: ''
+polling_verb: get
+framework_version: 3.4.12
+serverless_language: node
+refresh_interval_floor: ''
+polling_url: https://aviationweather.gov/api/data/stationinfo?format=json&ids={{ home }},KSQL
+polling_headers: User-Agent=Regional-METAR/1.0 (TRMNL)
+polling_body: ''
+id: 597044
+oauth_enabled: 'false'
+oauth_pkce_enabled: 'no'
+custom_fields:
+- keyname: about
+  field_type: author_bio
+  name: Regional METAR
+  category: travel,environment
+  learn_more_url: https://aviationweather.gov/
+  description: Start with your airport's four-character METAR code. Try KSQL for San Carlos, KTEB for Teterboro or YSSY for Sydney. The map shows nearby flight categories and your home observation. Half screens list nearby stations. The quadrant focuses on your home field.<br><br> A question mark means a recent observation has no flight category. A cross means the report is missing or stale. Times are UTC. Check the screen timestamp because an offline display can retain old data. For awareness only. Use an official briefing before flight.<br><br> NOAA Aviation Weather Center receives the station code and regional queries. Maps use <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via NASA GIBS for water and AWS terrain tiles for relief. Shorelines are approximate. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain data credits and licenses</a>.
+- keyname: home
+  field_type: string
+  name: Home station
+  description: Use the ICAO code for a station that reports METARs. For example, enter KSQL instead of SQL.
+  placeholder: KSQL
+  default: KSQL
+- keyname: radius
+  field_type: select
+  name: Map radius (nautical miles)
+  description: Try 25 NM near a city or 100 NM in rural areas.
+  default: '50'
+  options:
+  - '15'
+  - '25'
+  - '50'
+  - '75'
+  - '100'
+  - '150'
+- keyname: include
+  name: Prioritize stations
+  description: List codes within the radius, separated by commas. Some may be omitted if labels overlap.
+  placeholder: KPAO, KSFO
+  field_type: string
+  optional: true
+- keyname: exclude
+  name: Hide stations
+  description: Separate codes with commas. Hidden stations take priority over the list above. Home always stays visible.
+  placeholder: KHWD
+  field_type: string
+  optional: true
+- keyname: units
+  name: Temperature and pressure
+  description: US uses °C and inHg. Metric uses °C and hPa. Fahrenheit uses °F and inHg. Visibility stays in statute miles.
+  default: us
+  field_type: select
+  options:
+  - US
+  - Metric
+  - Fahrenheit
+- keyname: stale
+  name: Mark reports stale after (minutes)
+  description: Older reports show a cross. This does not change how often the display refreshes.
+  default: '90'
+  field_type: select
+  options:
+  - '60'
+  - '90'
+  - '120'
+name: Regional METAR
+description: Flight categories near your airport
+refresh_interval: 15
