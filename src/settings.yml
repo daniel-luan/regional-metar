@@ -18,9 +18,9 @@ custom_fields:
   field_type: author_bio
   name: Regional METAR
   category: travel,environment
-  github_url: https://github.com/daniel-luan
+  github_url: https://github.com/daniel-luan/regional-metar
   learn_more_url: https://aviationweather.gov/
-  description: Start with your airport's four-character METAR code. Try KSQL for San Carlos, KTEB for Teterboro or YSSY for Sydney. The map shows nearby flight categories and your home observation. Half screens list nearby stations. The quadrant focuses on your home field.<br><br> A question mark means a recent observation has no flight category. A cross means the report is missing or stale. Times are UTC. Check the screen timestamp because an offline display can retain old data. For awareness only. Use an official briefing before flight.<br><br> NOAA Aviation Weather Center receives the station code and regional queries. Maps use <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via NASA GIBS for water and AWS terrain tiles for relief. Shorelines are approximate. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain data credits and licenses</a>.
+  description: See flight categories near your home airport and its latest METAR on one screen. Enter a four-character station ID such as KSQL, KTEB or YSSY, then choose a radius. Half screens include nearby stations. The quadrant shows your home field.<br><br>A question mark means the report lacks a flight category. A cross or N/A means the report is missing or stale. Check the UTC timestamp. An offline screen can retain old data. For awareness only. Get an official briefing before flight.<br><br><a href="https://github.com/daniel-luan/regional-metar/issues">Report a problem or suggest a feature</a>. Include your station ID, radius and display model.<br><br>NOAA Aviation Weather Center receives the station code and regional queries. Maps use <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via NASA GIBS for water and AWS terrain tiles for relief. Shorelines are approximate. <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain data credits and licenses</a>.
 - keyname: home
   field_type: string
   name: Home station
