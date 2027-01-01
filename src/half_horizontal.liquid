@@ -1,5 +1,7 @@
-<div class="layout rm half_horizontal" style="width:100%;height:100%;padding:0;container-type:size">
+<div class="layout rm half_horizontal">
 <style>
+.layout.rm{width:100%;height:100%;padding:0;container-type:size}
+.rm .neighbors>.pair:only-child{grid-column:1/-1}
 .rm .sheet{display:grid;width:100%;height:100%;grid-template-rows:19% 69% 12%;font-family:Inter Variable,Inter,sans-serif}
 .rm .bar,.rm .foot,.rm .pair{display:flex;align-items:center;justify-content:space-between}
 .rm .bar,.rm .foot{background:black;color:white;padding:0 2.5%}
@@ -80,7 +82,7 @@ for(const i of [0,1,2,4,3,5]){
 const list=root.querySelector('.neighbors');
 if(list){
  const near=rows.filter(a=>a.icaoId!==home).slice(0,8);
- if(!near.length)list.textContent='No nearby stations';
+ if(!near.length)add(list,'div','pair','No nearby stations');
  for(const {icaoId:id} of near){
   const pair=add(list,'div','pair'),cat=report(id).k;
   add(pair,'b','',id);add(pair,'span','',cat==='Missing / stale'?'N/A':cat==='Incomplete'?'?':cat)

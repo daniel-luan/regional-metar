@@ -1,5 +1,7 @@
-<div class="layout rm quadrant" style="width:100%;height:100%;padding:0;container-type:size">
+<div class="layout rm quadrant">
 <style>
+.layout.rm{width:100%;height:100%;padding:0;container-type:size}
+.rm .neighbors>.pair:only-child{grid-column:1/-1}
 .rm .sheet{display:grid;width:100%;height:100%;grid-template-rows:19% 69% 12%;font-family:Inter Variable,Inter,sans-serif}
 .rm .bar,.rm .foot,.rm .pair{display:flex;align-items:center;justify-content:space-between}
 .rm .bar,.rm .foot{background:black;color:white;padding:0 2.5%}
@@ -26,6 +28,14 @@
  .rm .reading{flex-direction:row;align-items:center;justify-content:space-between;padding:0 4%}
  .rm .pair{font-size:17px}
  .rm .foot{flex-direction:column;justify-content:center;font-size:11px}
+}
+@container (max-aspect-ratio: 1/1){
+ .rm.quadrant .grid{grid-template-columns:1fr}
+ .rm.quadrant .reading{flex-direction:row;align-items:center;justify-content:space-between;padding:0 4%}
+ .rm.quadrant .pair,.rm.quadrant .value{font-size:6cqw}
+ .rm.quadrant .label{font-size:5cqw}
+ .rm.quadrant .foot{flex-direction:column;justify-content:center;font-size:4.5cqw}
+ .rm.quadrant .bar>*{font-size:9cqw}
 }
 </style>
 <div class="sheet">
@@ -80,7 +90,7 @@ for(const i of [0,1,2,4,3,5]){
 const list=root.querySelector('.neighbors');
 if(list){
  const near=rows.filter(a=>a.icaoId!==home).slice(0,8);
- if(!near.length)list.textContent='No nearby stations';
+ if(!near.length)add(list,'div','pair','No nearby stations');
  for(const {icaoId:id} of near){
   const pair=add(list,'div','pair'),cat=report(id).k;
   add(pair,'b','',id);add(pair,'span','',cat==='Missing / stale'?'N/A':cat==='Incomplete'?'?':cat)

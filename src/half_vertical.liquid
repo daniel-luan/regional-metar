@@ -1,5 +1,7 @@
-<div class="layout rm half_vertical" style="width:100%;height:100%;padding:0;container-type:size">
+<div class="layout rm half_vertical">
 <style>
+.layout.rm{width:100%;height:100%;padding:0;container-type:size}
+.rm .neighbors>.pair:only-child{grid-column:1/-1}
 .rm .sheet{display:grid;width:100%;height:100%;grid-template-rows:19% 69% 12%;font-family:Inter Variable,Inter,sans-serif}
 .rm .bar,.rm .foot,.rm .pair{display:flex;align-items:center;justify-content:space-between}
 .rm .bar,.rm .foot{background:black;color:white;padding:0 2.5%}
@@ -28,12 +30,12 @@
  .rm .foot{flex-direction:column;justify-content:center;font-size:11px}
 }
 @container (max-aspect-ratio: 1/2){
- .rm .grid{grid-template-columns:1fr}
- .rm .reading{flex-direction:row;align-items:center;justify-content:space-between;padding:0 4%}
- .rm .pair,.rm .value{font-size:6cqw}
- .rm .label{font-size:5cqw}
- .rm .foot{flex-direction:column;justify-content:center;font-size:4.5cqw}
- .rm .bar>*{font-size:11cqw}
+ .rm.half_vertical .grid{grid-template-columns:1fr}
+ .rm.half_vertical .reading{flex-direction:row;align-items:center;justify-content:space-between;padding:0 4%}
+ .rm.half_vertical .pair,.rm.half_vertical .value{font-size:6cqw}
+ .rm.half_vertical .label{font-size:5cqw}
+ .rm.half_vertical .foot{flex-direction:column;justify-content:center;font-size:4.5cqw}
+ .rm.half_vertical .bar>*{font-size:9cqw}
 }
 </style>
 <div class="sheet">
@@ -88,7 +90,7 @@ for(const i of [0,1,2,4,3,5]){
 const list=root.querySelector('.neighbors');
 if(list){
  const near=rows.filter(a=>a.icaoId!==home).slice(0,8);
- if(!near.length)list.textContent='No nearby stations';
+ if(!near.length)add(list,'div','pair','No nearby stations');
  for(const {icaoId:id} of near){
   const pair=add(list,'div','pair'),cat=report(id).k;
   add(pair,'b','',id);add(pair,'span','',cat==='Missing / stale'?'N/A':cat==='Incomplete'?'?':cat)

@@ -1,5 +1,9 @@
-<div style="width:100%;height:100%;display:grid;grid-template:100% / 100%;place-items:center">
-<canvas width="800" height="480" style="width:100%;height:100%;object-fit:contain;display:block;min-width:0;min-height:0"></canvas>
+<style>
+.rm-map{width:100%;height:100%;display:grid;grid-template:100% / 100%;place-items:center}
+.rm-canvas{width:100%;height:100%;object-fit:contain;display:block;min-width:0;min-height:0}
+</style>
+<div class="rm-map">
+<canvas width="800" height="480" class="rm-canvas"></canvas>
 <script>
 (()=>{
 const c=document.currentScript.previousElementSibling.getContext('2d');
@@ -149,14 +153,14 @@ let terrain=null;
 draw();
 if(document.fonts)document.fonts.ready.then(()=>draw());
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>draw()).observe(panel);
-async function relief(){
+const relief=async()=>{
  const z=Math.max(2,Math.min(9,Math.round(Math.log2(scale*2*Math.PI/256))));
  const n=2**z,f=256*n/(2*Math.PI*scale);
  const left=(lon/360+.5)*256*n-275*f,top=(.5-center/(2*Math.PI))*256*n-222*f;
  const i=Math.floor(left/256),j=Math.floor(top/256);
  const w=Math.ceil((left+550*f)/256)-i,h=Math.ceil((top+445*f)/256)-j;
  const width=256*w;
- async function layer(water){
+ const layer=async water=>{
   const s=document.createElement('canvas');s.width=width;s.height=256*h;
   const ctx=s.getContext('2d');
   await Promise.all(Array.from({length:w*h},async(_,idx)=>{
