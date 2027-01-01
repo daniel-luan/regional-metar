@@ -7,9 +7,7 @@ polling_verb: get
 framework_version: 3.4.12
 serverless_language: node
 refresh_interval_floor: ''
-polling_url: |-
-  https://aviationweather.gov/api/data/stationinfo?format=json&ids={{ home | strip | upcase | url_encode }},KSQL
-  https://aviationweather.gov/api/data/metar?format=json&hours=3&ids={{ home | strip | upcase | url_encode }},KSQL
+polling_url: "https://aviationweather.gov/api/data/stationinfo?format=json&ids={{ home | strip | upcase | url_encode }},KSQL\r\nhttps://aviationweather.gov/api/data/metar?format=json&hours=3&ids={{ home | strip | upcase | url_encode }},KSQL"
 polling_headers: User-Agent=Regional-METAR/1.0 (TRMNL)
 polling_body: ''
 id: 597044
