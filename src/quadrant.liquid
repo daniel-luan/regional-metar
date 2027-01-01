@@ -90,7 +90,7 @@ for(const i of [0,1,2,4,3,5]){
 const list=root.querySelector('.neighbors');
 if(list){
  const near=rows.filter(a=>a.icaoId!==home).slice(0,8);
- if(!near.length)add(list,'div','pair','No nearby stations');
+ if(!near.length)add(list,'div','pair',region.limited?'Nearby unavailable':'No nearby stations');
  for(const {icaoId:id} of near){
   const pair=add(list,'div','pair'),cat=report(id).k;
   add(pair,'b','',id);add(pair,'span','',cat==='Missing / stale'?'N/A':cat==='Incomplete'?'?':cat)
