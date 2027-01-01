@@ -23,6 +23,8 @@ See VFR, MVFR, IFR and LIFR conditions around your home airport on [TRMNL](https
 
 The double ring marks home. **?** means the report lacks a flight category. A plain **×** or **N/A** means the report is missing or stale.
 
+**NEARBY CACHED** means the regional refresh failed. Nearby reports keep their original timestamps and expire at your cutoff. **HOME ONLY** means no usable regional snapshot was available.
+
 > **For awareness only.** Check the UTC timestamps. An offline display can retain old weather. Use an official briefing before flight.
 
 **Data** · [NOAA Aviation Weather Center](https://aviationweather.gov/) · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [NASA GIBS](https://earthdata.nasa.gov/gibs) · [Terrain credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)

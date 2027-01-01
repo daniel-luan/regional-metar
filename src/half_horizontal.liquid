@@ -81,6 +81,7 @@ for(const i of [0,1,2,4,3,5]){
 }
 const list=root.querySelector('.neighbors');
 if(list){
+ if(region.cachedAt)stamp.textContent=(r.obsTime?'OBS '+utc(r.obsTime)+' / ':'')+'NEARBY CACHED';
  const near=rows.filter(a=>a.icaoId!==home).slice(0,8);
  if(!near.length)add(list,'div','pair',region.limited?'Nearby unavailable':'No nearby stations');
  for(const {icaoId:id} of near){

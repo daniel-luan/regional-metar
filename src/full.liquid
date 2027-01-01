@@ -108,7 +108,7 @@ function backdrop(){
  c.save();c.strokeStyle='#aaa';c.setLineDash([4,6]);c.lineWidth=1;
  for(const r of [100.5,201]){c.beginPath();c.arc(275,222,r,0,Math.PI*2);c.stroke()}
  c.restore();
- rect(408,5,138,34,'white');label(region.limited?'HOME ONLY':radius+' NM RADIUS',536,23,15,true,'black','right',122);
+ rect(408,5,138,34,'white');label(region.cachedAt?'NEARBY CACHED':region.limited?'HOME ONLY':radius+' NM RADIUS',536,23,15,true,'black','right',122);
  rect(5,5,42,49,'white');rect(3,425,166,19,'white');label('© OpenStreetMap contributors',7,435,11,true,'black','left',158);
  label('N',26,16,14,true,'black','center');
  c.beginPath();c.moveTo(26,25);c.lineTo(33,47);c.lineTo(26,42);c.lineTo(19,47);c.closePath();c.fill();
@@ -313,4 +313,3 @@ const ratio=frame?.clientHeight/frame?.clientWidth||canvas.height/canvas.width;
 }
 })();
 </script></div>
-
