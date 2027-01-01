@@ -1,5 +1,7 @@
 # Regional METAR
 
+<img width="150" alt="Works with TRMNL" src="https://trmnl.com/images/brand/badges/light/works-with-trmnl/trmnl-badge-works-with-light.svg" />
+
 See VFR, MVFR, IFR and LIFR conditions around your home airport on [TRMNL](https://trmnl.com). The map pairs nearby stations with your latest METAR, including ceiling, visibility, wind and altimeter setting.
 
 ![San Francisco Bay Area flight categories within 50 NM of San Carlos, with KSQL reporting MVFR](screenshots/bay-area.png)
