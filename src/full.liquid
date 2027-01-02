@@ -7,48 +7,76 @@
 <script>
 (()=>{
 const c=document.currentScript.previousElementSibling.getContext('2d');
+const screen=c.canvas.closest?.('.screen');
+let ink='#000',paper='#fff',caption='Inter, sans-serif',numberFace=caption,zoom=1,mono=false;
+function appearance(){
+ if(!screen)return;
+ const css=getComputedStyle(screen),read=k=>css.getPropertyValue(k).trim();
+ ink=css.color;
+ paper=css.backgroundColor==='rgba(0, 0, 0, 0)'?read('--framework-text-inverse')||'#fff':css.backgroundColor;
+ caption=(read('--label-font-family')||'Inter')+', sans-serif';
+ numberFace=(read('--value-font-family')||'Inter')+', sans-serif';
+ zoom=1+Math.max(-.15,Math.min(.18,((parseFloat(read('--modifier-text-scale'))||1)-1)*.36));
+ mono=screen.classList.contains('screen--1bit');
+}
+function observeDisplay(render){
+ if(!screen)return;
+ let generation=0;
+ function update(){
+  const id=++generation;
+  appearance();render();
+  document.fonts?.ready.then(()=>{if(id===generation)render()});
+ }
+ new MutationObserver(update).observe(screen,{attributes:true,attributeFilter:['class','style']});
+ update()
+}
+appearance();
+
 const region={{ region | json | default: 'null' }}||{},now=Date.now()/1000,demo=false;
 if(!Array.isArray(region.rows)||!region.rows.length){
+ function unavailable(){
  const w=c.canvas.width,h=c.canvas.height;
  const code=String(region.home||'').slice(0,12);
  const station=/station|character/i.test(region.message||'');
  const bounds=/bounds/i.test(region.message||'');
- c.fillStyle='white';c.fillRect(0,0,w,h);c.fillStyle='black';
+ c.fillStyle=paper;c.fillRect(0,0,w,h);c.fillStyle=ink;
  c.textAlign='center';c.textBaseline='middle';
- const line=(s,y,size)=>{c.font='bold '+size+'px Inter Variable, Inter, sans-serif';c.fillText(s,w/2,y,w-36)};
+ const line=(s,y,size)=>{c.font='bold '+(size*zoom)+'px '+caption;c.fillText(s,w/2,y,w-36)};
  line('REGIONAL METAR',h*.17,17);
  line(station?'Check home station':bounds?'Map outside coverage':'Weather unavailable',h*.37,28);
  line(station?(code?code+' is not a recognized station.':'Enter a four-character station ID.'):bounds?'Try a smaller radius or another station.':'No weather data returned. Try refreshing.',h*.57,16);
  line(station?'Use a code such as KSQL, KTEB or YSSY.':'Check your settings if this continues.',h*.72,15);
- line('NOT FOR NAVIGATION',h*.9,12);return
+ line('NOT FOR NAVIGATION',h*.9,12);
+ }
+ if(screen)observeDisplay(unavailable);else unavailable();return
 }
 
-function rect(x,y,w,h,color='black'){c.fillStyle=color;c.fillRect(x,y,w,h)}
-function label(s,x,y,size,bold=true,color='black',align='left',width=800){
- c.font=(bold?'bold ':'')+size+'px Inter Variable, Inter, sans-serif';c.textAlign=align;c.textBaseline='middle';
+function rect(x,y,w,h,color=ink){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function label(s,x,y,size,bold=true,color=ink,align='left',width=800){
+ c.font=(bold?'bold ':'')+(size*zoom)+'px '+(size>=14&&size<=17?caption:numberFace);c.textAlign=align;c.textBaseline='middle';
  if(x>=566) width=Math.min(width,align==='center'?218:align==='right'?x-566:785-x);
  c.fillStyle=color;c.fillText(s,x,y,width)
 }
 function dot(x,y,k,r=9){
  if(k==='Missing / stale'){
-  rect(x-r,y-r,2*r,2*r,'white');
+  rect(x-r,y-r,2*r,2*r,paper);
   c.beginPath();c.moveTo(x-6,y-6);c.lineTo(x+6,y+6);c.moveTo(x-6,y+6);c.lineTo(x+6,y-6);
-  c.strokeStyle='black';c.lineWidth=3;c.stroke();return
+  c.strokeStyle=ink;c.lineWidth=3;c.stroke();return
  }
- c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=['IFR','LIFR'].includes(k)?'black':'white';c.fill();
- c.lineWidth=2;c.strokeStyle='black';c.stroke();
- if(k==='MVFR'){c.beginPath();c.arc(x,y,r,-Math.PI/2,Math.PI/2);c.fillStyle='black';c.fill()}
+ c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=['IFR','LIFR'].includes(k)?ink:paper;c.fill();
+ c.lineWidth=2;c.strokeStyle=ink;c.stroke();
+ if(k==='MVFR'){c.beginPath();c.arc(x,y,r,-Math.PI/2,Math.PI/2);c.fillStyle=ink;c.fill()}
  if(k==='LIFR'||k==='Incomplete'){
   c.save();c.translate(x,y);c.scale(r/9,r/9);
   c.lineWidth=2.25;c.lineCap='round';c.beginPath();
   if(k==='LIFR'){
-   c.strokeStyle='white';c.moveTo(-3.5,-3.5);c.lineTo(3.5,3.5);
+   c.strokeStyle=paper;c.moveTo(-3.5,-3.5);c.lineTo(3.5,3.5);
    c.moveTo(-3.5,3.5);c.lineTo(3.5,-3.5);c.stroke()
   }else{
-   c.strokeStyle='black';c.moveTo(-3,-2);
+   c.strokeStyle=ink;c.moveTo(-3,-2);
    c.bezierCurveTo(-3,-5.7,3,-5.7,3,-2);
    c.bezierCurveTo(3,0,0,0,0,1.25);c.stroke();
-   c.fillStyle='black';c.beginPath();c.arc(0,4.5,1.25,0,Math.PI*2);c.fill()
+   c.fillStyle=ink;c.beginPath();c.arc(0,4.5,1.25,0,Math.PI*2);c.fill()
   }
   c.restore()
  }
@@ -103,21 +131,21 @@ function layout(){
 }
 const sites=layout();
 function backdrop(){
- rect(0,0,550,480,'white');
- if(terrain)c.drawImage(terrain,0,0);
+ rect(0,0,550,480,paper);
+ if(terrain){c.imageSmoothingEnabled=!mono;c.drawImage(terrain,0,0)}
  c.save();c.strokeStyle='#aaa';c.setLineDash([4,6]);c.lineWidth=1;
  for(const r of [100.5,201]){c.beginPath();c.arc(275,222,r,0,Math.PI*2);c.stroke()}
  c.restore();
- rect(408,5,138,34,'white');label(region.cachedAt?'NEARBY CACHED':region.limited?'HOME ONLY':radius+' NM RADIUS',536,23,15,true,'black','right',122);
- rect(5,5,42,49,'white');rect(3,425,166,19,'white');label('© OpenStreetMap contributors',7,435,11,true,'black','left',158);
- label('N',26,16,14,true,'black','center');
+ rect(408,5,138,34,paper);label(region.cachedAt?'NEARBY CACHED':region.limited?'HOME ONLY':radius+' NM RADIUS',536,23,15,true,ink,'right',122);
+ rect(5,5,42,49,paper);rect(3,425,166,19,paper);label('© OpenStreetMap contributors',7,435,11,true,ink,'left',158);
+ label('N',26,16,14,true,ink,'center');
  c.beginPath();c.moveTo(26,25);c.lineTo(33,47);c.lineTo(26,42);c.lineTo(19,47);c.closePath();c.fill();
 }
 function legend(){
- rect(0,445,550,35,'white');rect(0,445,550,1);
+ rect(0,445,550,35,paper);rect(0,445,550,1);
  ['VFR','MVFR','IFR','LIFR','Incomplete','Missing / stale'].forEach((k,i)=>{
   const xs=[17,85,166,228,300,419,550],x=xs[i];
-  dot(x,463,k,7);label(k,x+13,464,13,true,'black','left',xs[i+1]-x-27)
+  dot(x,463,k,7);label(k,x+13,464,13,true,ink,'left',xs[i+1]-x-27)
  })
 }
 const panel=c.canvas.parentElement;
@@ -133,24 +161,25 @@ function fitMap(w,h,sy=1,offset=0){
  const width=Math.round(w*k),height=Math.round(h*k);
  if(c.canvas.width!==width)c.canvas.width=width;
  if(c.canvas.height!==height)c.canvas.height=height;
+ c.setTransform(1,0,0,1,0,0);rect(0,0,width,height,paper);
  c.setTransform(k,0,0,k*sy,0,k*offset)
 }
 function extras(){
  if(!tall)return;
- rect(0,-60,800,60,'white');rect(0,-2,800,2);
+ rect(0,-60,800,60,paper);rect(0,-2,800,2);
  label('REGIONAL METAR',16,-31,19);
  const counts=rows.map(a=>report(a.icaoId).k);
  ['VFR','MVFR','IFR','LIFR'].forEach((v,i)=>label(v+'  '+counts.filter(k=>k===v).length,217+i*106,-30,17));
- label('Unknown  '+counts.filter(k=>k==='Incomplete'||k==='Missing / stale').length,782,-30,16,true,'black','right',128);
- rect(0,480,800,60,'white');rect(0,480,800,2);
+ label('Unknown  '+counts.filter(k=>k==='Incomplete'||k==='Missing / stale').length,782,-30,16,true,ink,'right',128);
+ rect(0,480,800,60,paper);rect(0,480,800,2);
  rows.filter(a=>a.icaoId!==home).slice(0,6).forEach(({icaoId:id},i)=>{
   const x=13+i*133;
-  dot(x+10,511,report(id).k,9);label(id,x+32,512,19,true,'black','left',74);
+  dot(x+10,511,report(id).k,9);label(id,x+32,512,19,true,ink,'left',74);
   if(i)rect(x-14,496,1,30,'#aaa')
  });
 }
-let terrain=null;
-draw();
+let terrain=null,repaint=null;
+if(screen)observeDisplay(()=>{if(repaint)repaint();else draw()});else draw();
 if(document.fonts)document.fonts.ready.then(()=>draw());
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>draw()).observe(panel);
 const relief=async()=>{
@@ -191,15 +220,27 @@ const relief=async()=>{
   for(let i=0;i<dem.length;i++)elev[i]=(2*avg[i]+(avg[i-550]??avg[i])+(avg[i+550]??avg[i]))/4
  }
  const sea=i=>mask[i];
+ const shades=new Uint8Array(mask.length);
  for(let y=0;y<445;y++)for(let x=0;x<550;x++){
   const i=y*550+x;
   const coast=x>0&&x<549&&y>0&&y<444&&(sea(i-1)||sea(i+1)||sea(i-550)||sea(i+550));
   const u=elev[Math.max(0,y-2)*550+Math.max(0,x-2)];
   const v=elev[Math.min(444,y+2)*550+Math.min(549,x+2)];
   const shade=sea(i)?170:coast?85:u-v>Math.max(42,radius*2.2)?170:255;
-  const p=4*(y*550+x);buf.data[p]=buf.data[p+1]=buf.data[p+2]=shade;buf.data[p+3]=255
+  shades[i]=shade
+ }
+ // Paint terrain in the active foreground over the screen background.
+ repaint=()=>{
+ g.fillStyle=ink;g.fillRect(0,0,1,1);
+ const rgb=g.getImageData(0,0,1,1).data;
+ for(let i=0;i<shades.length;i++){
+  const p=4*i,x=i%550,y=Math.floor(i/550);
+  buf.data[p]=rgb[0];buf.data[p+1]=rgb[1];buf.data[p+2]=rgb[2];
+  const amount=255-shades[i];
+  buf.data[p+3]=mono?(amount===170||amount&&!(x%2)&&!(y%2)?255:0):amount
  }
  g.putImageData(buf,0,0);terrain=out;draw()
+ };repaint()
  }
 }
 relief().catch(()=>{}); 
@@ -215,10 +256,10 @@ function utc(t){return new Date(t*1000).toISOString().slice(11,16)+'Z'}
 function drawStations(){
  for(const [id,[x,y,a,b]] of Object.entries(sites)){
   const home=id===region.home;
-  {c.beginPath();c.strokeStyle="black";c.moveTo(x,y);c.lineTo(Math.max(a-3,Math.min(a+(home?54:46),x)),b);c.lineWidth=1.5;c.stroke()}
-  rect(a-3,b-11,home?57:49,21,home?'black':'white');
-  label(id,a,b+1,home?17:15,true,home?'white':'black','left',home?51:44);
-  if(home){c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.fillStyle="white";c.fill();c.lineWidth=2;c.stroke()}
+  {c.beginPath();c.strokeStyle=ink;c.moveTo(x,y);c.lineTo(Math.max(a-3,Math.min(a+(home?54:46),x)),b);c.lineWidth=1.5;c.stroke()}
+  rect(a-3,b-11,home?57:49,21,home?ink:paper);
+  label(id,a,b+1,home?17:15,true,home?paper:ink,'left',home?51:44);
+  if(home){c.beginPath();c.arc(x,y,14,0,Math.PI*2);c.fillStyle=paper;c.fill();c.lineWidth=2;c.stroke()}
   dot(x,y,report(id).k)
  }
 }
@@ -249,67 +290,66 @@ const ratio=frame?.clientHeight/frame?.clientWidth||canvas.height/canvas.width;
   backdrop();drawStations();legend()
  }
  const y=mapH,h=H-y;
- rect(0,y,W,h,'white');
+ rect(0,y,W,h,paper);
  const header=Math.min(60,Math.round(h*.19));
  rect(0,y,W,header);
- label(home,14,y+header/2,Math.min(30,header*.58),true,'white','left',100);
- label(status,W-14,y+header/2,Math.min(28,header*.52),true,'white','right',W-132);
+ label(home,14,y+header/2,Math.min(30,header*.58),true,paper,'left',100);
+ label(status,W-14,y+header/2,Math.min(28,header*.52),true,paper,'right',W-132);
  const top=y+header,foot=H-33;
  const down=W===300;
  const withList=!full&&details&&h>=410;
  const bodyEnd=withList?Math.round(h*.53):foot;
  const bottom=bodyEnd-3;
  const rowsN=down?5:3,step=(bottom-top-37)/rowsN;
- label(name.replace(/ (Arpt|Airport)$/i,''),13,top+19,17,true,'black','left',W-139);
- label(r.obsTime?'OBS '+utc(r.obsTime):'NO OBS',W-13,top+19,15,true,'black','right',112);
+ label(name.replace(/ (Arpt|Airport)$/i,''),13,top+19,17,true,ink,'left',W-139);
+ label(r.obsTime?'OBS '+utc(r.obsTime):'NO OBS',W-13,top+19,15,true,ink,'right',112);
  const cells=values.concat([['Weather',r.wxString||'—']]);
  for(let i=0;i<(down?5:6);i++){
   const x=down?0:i%2*W/2,w=down?W:W/2;
   const line=top+37+Math.round(step*(down?i:Math.floor(i/2)));
   rect(x+12,line,w-24,1,'#aaa');
-  label(cells[i][0],x+13,line+step/2,Math.min(16,step*.37),false,'black','left',94);
-  label(valid?cells[i][1]:'—',x+w-13,line+step/2,Math.min(22,step*.43),true,'black','right',w-127)
+  label(cells[i][0],x+13,line+step/2,Math.min(16,step*.37),false,ink,'left',94);
+  label(valid?cells[i][1]:'—',x+w-13,line+step/2,Math.min(22,step*.43),true,ink,'right',w-127)
  }
  if(withList){
   rect(0,bodyEnd,W,32);
-  label('NEARBY',13,bodyEnd+16,15,true,'white');
-  label(region.radius+' NM',W-13,bodyEnd+16,15,true,'white','right');
+  label('NEARBY',13,bodyEnd+16,15,true,paper);
+  label(region.radius+' NM',W-13,bodyEnd+16,15,true,paper,'right');
   const n=Math.min(10,Math.floor((foot-bodyEnd-32)/32)),near=rows.filter(v=>v.icaoId!==home).slice(0,n);
   if(!near.length)label('No nearby stations',13,bodyEnd+55,16);
   near.forEach(({icaoId:id},i)=>{
    const cy=bodyEnd+51+i*32,cat=report(id).k;
-   dot(22,cy,cat,8);label(id,42,cy,17);label(cat,W-14,cy,15,true,'black','right',150)
+   dot(22,cy,cat,8);label(id,42,cy,17);label(cat,W-14,cy,15,true,ink,'right',150)
   })
  }
  rect(0,foot,W,33);
- label((demo?'SAMPLE ':'AS OF ')+new Date(now*1000).toISOString().slice(5,10)+' '+utc(now),10,foot+17,13,true,'white','left',W/2-13);
- label('NOT FOR NAVIGATION',W-10,foot+17,13,true,'white','right',W/2-13);
+ label((demo?'SAMPLE ':'AS OF ')+new Date(now*1000).toISOString().slice(5,10)+' '+utc(now),10,foot+17,13,true,paper,'left',W/2-13);
+ label('NOT FOR NAVIGATION',W-10,foot+17,13,true,paper,'right',W/2-13);
  return true
 }
 
 
  if(stacked())return;
- rect(0,0,800,480,'white');
  sizeMap();extras(); backdrop();
  drawStations();
  legend();
  rect(550,0,2,480);rect(552,0,248,52);
- label(home,567,29,27,true,'white','left',92);label(name.replace(/ (Arpt|Airport)$/i,''),784,30,17,true,'white','right',110);
- label(valid?k.toUpperCase():(r.obsTime&&now>r.obsTime?'STALE':'NO REPORT'),676,89,valid&&k!=='Incomplete'?54:32,true,'black','center');
- label(r.obsTime?'OBS  '+utc(r.obsTime)+'  /  '+Math.floor((now-r.obsTime)/60)+'m old':'NO OBSERVATION',676,126,15,true,'black','center');
+ label(home,567,29,27,true,paper,'left',92);label(name.replace(/ (Arpt|Airport)$/i,''),784,30,17,true,paper,'right',110);
+ label(valid?k.toUpperCase():(r.obsTime&&now>r.obsTime?'STALE':'NO REPORT'),676,89,valid&&k!=='Incomplete'?54:32,true,ink,'center');
+ label(r.obsTime?'OBS  '+utc(r.obsTime)+'  /  '+Math.floor((now-r.obsTime)/60)+'m old':'NO OBSERVATION',676,126,15,true,ink,'center');
  values.forEach(([title,value],i)=>{
-  const y=144+i*38;rect(566,y,219,1,'#555');label(title,566,y+20,15,false,'black','left',91);label(valid?value:'—',785,y+20,19,true,'black','right',125)
+  const y=144+i*38;rect(566,y,219,1,'#555');label(title,566,y+20,15,false,ink,'left',91);label(valid?value:'—',785,y+20,19,true,ink,'right',125)
  });
  rect(566,334,219,1);
  label('SKY / WX',566,352,13,true);
  const sky=valid?(r.rawOb||'').split(' RMK')[0].split(/ +/).filter(t=>/^(?:FEW|SCT|BKN|OVC|VV)(?:[0-9]{3}|[/]{3})(?:TCU|CB)?$|^(?:CLR|SKC|NSC|CAVOK)$/.test(t)):[];
- label(valid?r.wxString||'': '',785,352,15,true,'black','right',135);
+ label(valid?r.wxString||'': '',785,352,15,true,ink,'right',135);
  label(sky.slice(0,2).join('   ')||'—',566,375,17,true);
  label(sky.slice(2).join('   '),566,396,17,true);
  rect(552,414,248,66);
  const date=new Date(now*1000).toISOString().slice(0,10);
- label((demo?'SAMPLE':'AS OF')+'  '+date+'  '+utc(now),676,433,14,true,'white','center');
- label('NOAA / NOT FOR NAVIGATION',676,457,12,true,'white','center')
+ label((demo?'SAMPLE':'AS OF')+'  '+date+'  '+utc(now),676,433,14,true,paper,'center');
+ label('NOAA / NOT FOR NAVIGATION',676,457,12,true,paper,'center')
 }
 })();
 </script></div>

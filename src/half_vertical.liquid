@@ -2,24 +2,26 @@
 <style>
 .layout.rm{width:100%;height:100%;padding:0;container-type:size}
 .rm .neighbors>.pair:only-child{grid-column:1/-1}
-.rm .sheet{display:grid;width:100%;height:100%;grid-template-rows:19% 69% 12%;font-family:Inter Variable,Inter,sans-serif}
+.rm .sheet{display:grid;width:100%;height:100%;grid-template-rows:19% 69% 12%;font-family:var(--value-font-family,Inter),sans-serif}
 .rm .bar,.rm .foot,.rm .pair{display:flex;align-items:center;justify-content:space-between}
-.rm .bar,.rm .foot{background:black;color:white;padding:0 2.5%}
-.rm .bar>*{white-space:nowrap;color:white;font-weight:750;font-size:clamp(17px,min(8cqw,12cqh),48px);line-height:1}
-.rm .foot{font-size:clamp(10px,min(2.95cqw,5.5cqh),22px);font-weight:600}
+.rm .bar,.rm .foot{background:var(--framework-text-primary,black);color:var(--framework-text-inverse,white);padding:0 2.5%}
+.rm .bar>*{white-space:nowrap;color:inherit;font-weight:750;font-size:clamp(17px,min(8cqw,12cqh),48px);line-height:1}
+.rm .foot span{white-space:nowrap;min-width:0;line-height:1.1}
+.rm .foot{gap:2%;font-size:clamp(10px,min(2.95cqw,5.5cqh),22px);font-weight:600}
 .rm .panels{display:flex;gap:0;align-items:stretch;min-height:0}
 .rm .grid{display:grid;flex:1;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:0;min-height:0}
-.rm .reading{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-left:5%;border-bottom:1px solid #aaa;min-width:0}
-.rm .label,.rm .value,.rm .pair{line-height:1.12;white-space:nowrap;letter-spacing:normal}
+.rm .reading{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-left:5%;border-bottom:1px solid var(--framework-border-muted,#aaa);min-width:0}
+.rm .label,.rm .value,.rm .pair{line-height:1.22;white-space:nowrap;letter-spacing:normal}
 .rm .label{font-size:clamp(13px,min(4cqw,6cqh),24px)}
 .rm .value{min-width:0;font-size:clamp(16px,min(5cqw,8cqh),32px);font-weight:700;max-width:100%}
-.rm.half_vertical .pair{padding:0 5%;font-size:clamp(13px,min(5cqw,6cqh),32px);border-bottom:1px solid #aaa}
-.rm .neighbors{border-left:2px solid black}
+.rm.half_vertical .pair{padding:0 5%;font-size:clamp(13px,min(5cqw,6cqh),32px);border-bottom:1px solid var(--framework-border-muted,#aaa)}
+.rm .neighbors{border-left:2px solid currentColor}
+.rm .reading.extra{gap:0!important}
 .rm .extra{display:none}
 @container (min-height:340px){.rm .extra{display:flex}}
 @container (max-aspect-ratio: 2/1){
  .rm .panels{flex-direction:column}
- .rm .neighbors{border-left:0;border-top:2px solid black}
+ .rm .neighbors{border-left:0;border-top:2px solid currentColor}
  .rm:not(.quadrant) .sheet{grid-template-rows:13% 79% 8%}
  .rm .readings{flex:1.35}
 }
@@ -98,11 +100,20 @@ if(list){
  }
 }
 function fit(){
- for(const el of root.querySelectorAll('.value,.foot span,.bar span')){
+ const scale=typeof getComputedStyle==='function'?parseFloat(getComputedStyle(root).getPropertyValue('--modifier-text-scale'))||1:1;
+ for(const el of root.querySelectorAll('.label,.value,.foot span,.bar span,.pair')){
   el.style.fontSize='';
+  if(scale!==1)el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*(1+Math.max(-.15,Math.min(.18,(scale-1)*.36)))+'px';
+  if(el.closest?.('.reading')&&getComputedStyle(el.parentElement).flexDirection==='column'){
+   const max=el.parentElement.clientHeight*(el.classList.contains('label') ? .34 : .44);
+   if(max>0&&parseFloat(getComputedStyle(el).fontSize)>max)el.style.fontSize=max+'px'
+  }
   if(el.clientWidth&&el.scrollWidth>el.clientWidth)el.style.fontSize=Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth)+'px'
  }
 }
-fit();new ResizeObserver(fit).observe(root)
+const screen=root.closest?.('.screen');
+function update(){fit();document.fonts?.ready.then(fit)}
+if(screen)new MutationObserver(update).observe(screen,{attributes:true,attributeFilter:['class','style']});
+update();new ResizeObserver(fit).observe(root)
 })();
 </script></div>
